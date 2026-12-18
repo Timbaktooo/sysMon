@@ -1,4 +1,4 @@
-# Power Monitor
+# sysMon: Power Monitor
 
 A self-hosted power, cost and temperature dashboard for a Debian home server.
 
@@ -46,8 +46,8 @@ The code assumes the disk is `sda` and the CPU is AMD.
 ## Setup
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/power-monitor.git
-cd power-monitor
+git clone https://github.com/Timbaktooo/sysMon.git
+cd sysMon
 
 sudo apt install -y python3-venv
 printf 'drivetemp\nnct6775\n' | sudo tee /etc/modules-load.d/sensors.conf
@@ -86,6 +86,13 @@ The database is created at `/DATA/AppData/power-monitor/power.db`. Set `DB_PATH`
 | `GET /api/history?minutes=15` | Readings for the chart |
 | `GET /api/summary` | kWh and cost for today and this month |
 | `GET /docs` | Interactive API documentation |
+
+## Limitations
+
+- Cost uses one flat rate, not real tariff slabs.
+- There is no login. Do not expose the port to the internet.
+- The API currently runs as root.
+
 ## Roadmap
 
 - [ ] Slab-based tariff engine
@@ -93,3 +100,4 @@ The database is created at `/DATA/AppData/power-monitor/power.db`. Set `DB_PATH`
 - [ ] Session log and daily/monthly charts
 - [ ] CPU load, RAM, network and container stats on the dashboard
 - [ ] Calibration settings
+- [ ] Real power measurement with an ESP32 or smart plug

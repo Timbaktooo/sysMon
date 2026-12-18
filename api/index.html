@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power Monitor</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  body { background:#111; color:#eee; font-family:sans-serif; margin:16px }
+  #cards { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:16px }
+  .card { background:#1e1e1e; padding:16px; border-radius:8px; min-width:130px }
+  .card b { display:block; font-size:1.6rem }
+</style>
+<h2>timbaktooServer <small id="status"></small></h2>
+<div id="cards">
+  <div class="card">Power (est.)<b id="watts">-</b></div>
+  <div class="card">Today<b id="kwh">-</b></div>
+  <div class="card">Cost at ₹10/kWh<b id="cost">-</b></div>
+  <div class="card">CPU / HDD<b id="temps">-</b></div>
+</div>
+<canvas id="chart"></canvas>
+<script>
+const $ = id => document.getElementById(id);
+const line = (label, color, axis) =>
+  ({label, data: [], borderColor: color, yAxisID: axis, pointRadius: 0});
+const chart = new Chart($('chart'), {
+  type: 'line',
+  data: {labels: [], datasets: [line('Watts', '#4ade80', 'w'),
+         line('CPU °C', '#f87171', 't'), line('HDD °C', '#60a5fa', 't')]},
+  options: {animation: false, scales: {
+    w: {position: 'left', beginAtZero: true},
+    t: {position: 'right', beginAtZero: true}}}
+});
+
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+async function refresh() {
+  try {
+    const [live, sum, hist] = await Promise.all(
+      ['/api/live', '/api/summary', '/api/history'].map(get));
+    const fresh = live.age_s <= 30;
+    $('status').textContent = fresh ? '🟢 live' : '🔴 collector offline';
+    $('watts').textContent = fresh ? live.watts.toFixed(1) + ' W' : '-';
+    $('temps').textContent = fresh ? `${live.cpu_temp.toFixed(0)}° / ${live.hdd_temp}°` : '-';
+    $('kwh').textContent = sum.today.kwh.toFixed(3) + ' kWh';
+    $('cost').textContent = '₹' + sum.today.rupees.toFixed(2);
+    chart.data.labels = hist.map(r => new Date(r.ts * 1000).toLocaleTimeString());
+    ['watts', 'cpu_temp', 'hdd_temp'].forEach(
+      (key, i) => chart.data.datasets[i].data = hist.map(r => r[key]));
+    chart.update();
+  } catch (e) {
+    $('status').textContent = '🔴 API unreachable';
+  }
+}
+refresh();
+setInterval(refresh, 5000);
+</script>

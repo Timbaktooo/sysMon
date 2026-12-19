@@ -1,0 +1,42 @@
+services:
+  collector:
+    build: .
+    container_name: sysmon-collector
+    working_dir: /app/collector
+    command: python -u storage.py
+    restart: unless-stopped
+    security_opt:
+      - systempaths=unconfined
+      - apparmor=unconfined
+    environment:
+      - TZ=Asia/Kolkata
+      - DB_PATH=/data/power.db
+    volumes:
+      - /DATA/AppData/power-monitor:/data
+      - /etc/localtime:/etc/localtime:ro
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "3"}
+
+  api:
+    build: .
+    container_name: sysmon-api
+    working_dir: /app/api
+    command: uvicorn main:app --host 0.0.0.0 --port 1025
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+    environment:
+      - TZ=Asia/Kolkata
+      - DB_PATH=/data/power.db
+      - BASE_UNITS=181
+    volumes:
+      - /DATA/AppData/power-monitor:/data
+      - /etc/localtime:/etc/localtime:ro
+    mem_limit: 128m
+    depends_on:
+      - collector
+    logging:
+      driver: json-file
+      options: {max-size: "1m", max-file: "3"}

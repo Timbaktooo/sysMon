@@ -1,4 +1,4 @@
-import os, sqlite3, time
+import json, os, sqlite3, time
 from contextlib import closing
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
@@ -20,7 +20,9 @@ def live():
     row = query("SELECT * FROM readings ORDER BY ts DESC LIMIT 1")
     if row is None:
         raise HTTPException(503, "no readings yet")
-    return {**dict(row), "age_s": int(time.time()) - row["ts"]}
+    d = dict(row)
+    d["cpu_cores"] = json.loads(d["cpu_cores"]) if d.get("cpu_cores") else None
+    return {**d, "age_s": int(time.time()) - row["ts"]}
 
 def kwh_since(period):
     row = query(f"""SELECT COALESCE(SUM(energy_wh), 0) AS wh FROM readings

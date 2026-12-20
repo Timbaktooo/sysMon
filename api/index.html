@@ -8,6 +8,11 @@
   #cards { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:16px }
   .card { background:#1e1e1e; padding:16px; border-radius:8px; min-width:130px }
   .card b { display:block; font-size:1.6rem }
+  #cores { display:flex; gap:8px; margin-bottom:16px }
+  .core { width:36px; height:80px; background:#1e1e1e; border-radius:6px;
+          position:relative; overflow:hidden }
+  .core .bar { position:absolute; bottom:0; width:100%; background:#4ade80 }
+  .core span { position:absolute; top:4px; width:100%; text-align:center; font-size:.7rem }
 </style>
 <h2>timbaktooServer <small id="status"></small></h2>
 <div id="cards">
@@ -16,6 +21,7 @@
   <div class="card">Cost today<b id="cost">-</b></div>
   <div class="card">CPU / HDD<b id="temps">-</b></div>
 </div>
+<div id="cores"></div>
 <canvas id="chart"></canvas>
 <script>
 const $ = id => document.getElementById(id);
@@ -56,6 +62,9 @@ async function refresh() {
     $('status').textContent = fresh ? '🟢 live' : '🔴 collector offline';
     $('watts').textContent = fresh ? live.watts.toFixed(1) + ' W' : '-';
     $('temps').textContent = fresh ? `${live.cpu_temp.toFixed(0)}° / ${live.hdd_temp}°` : '-';
+    $('cores').innerHTML = (live.cpu_cores || []).map((v, i) =>
+      `<div class="core"><div class="bar" style="height:${v}%"></div><span>${i}</span></div>`
+    ).join('');
     $('kwh').textContent = sum.today.kwh.toFixed(3) + ' kWh';
     $('cost').textContent = '₹' + sum.today.rupees.toFixed(2);
     const rows = withGaps(hist);

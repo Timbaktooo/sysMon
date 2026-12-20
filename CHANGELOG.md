@@ -8,6 +8,14 @@ The project is currently in pre-release development. Unreleased work and planned
 
 ## [Unreleased]
 
+### Added
+- Per-core CPU load, stored as JSON in a new `cpu_cores` column and shown as bars on the dashboard.
+- Automatic database migration: existing databases gain the `cpu_cores` column when the collector starts.
+- `/api/live` now returns `cpu_cores` (a list of percentages, or `null` for readings recorded before this change).
+
+### Fixed
+- Dashboard chart lines now break across gaps in readings (for example after a reboot) instead of drawing a misleading straight line.
+
 ## [0.1.1] - 2026-12-19
 
 ### Added
